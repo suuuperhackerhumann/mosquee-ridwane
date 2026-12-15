@@ -1,0 +1,5 @@
+ALTER TABLE actualites
+    ADD COLUMN video VARCHAR(255) NULL AFTER image;
+
+ALTER TABLE evenements
+    ADD COLUMN video VARCHAR(255) NULL AFTER image;
