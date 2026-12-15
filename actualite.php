@@ -25,6 +25,12 @@ $page_og_image = $actu['image'] ?: '/assets/img/social-share.png';
 $page_og_image_alt = $actu['titre'];
 $page_publication_date = $actu['date_publication'];
 $articleImageUrl = rtrim(SITE_URL, '/') . '/' . ltrim($page_og_image, '/');
+$typesVideo = ['mp4' => 'video/mp4', 'webm' => 'video/webm', 'ogv' => 'video/ogg', 'ogg' => 'video/ogg'];
+$extensionVideo = strtolower(pathinfo($actu['video'] ?? '', PATHINFO_EXTENSION));
+$videoLocale = !empty($actu['video'])
+    && strpos($actu['video'], '/assets/uploads/') === 0
+    && isset($typesVideo[$extensionVideo])
+    && is_file(__DIR__ . '/assets/uploads/' . basename($actu['video']));
 $page_structured_data = [[
     '@type' => 'NewsArticle',
     'headline' => $actu['titre'],
@@ -50,6 +56,12 @@ require_once __DIR__ . '/includes/header.php';
     <div class="conteneur" style="max-width:780px;">
         <?php if ($actu['image']): ?>
         <img src="<?= h(siteAssetUrl($actu['image'])) ?>" alt="<?= h($actu['titre']) ?>" style="border-radius:6px; margin-bottom:32px;">
+        <?php endif; ?>
+        <?php if ($videoLocale): ?>
+        <video controls preload="metadata" playsinline aria-label="Vidéo : <?= h($actu['titre']) ?>" style="display:block;width:100%;margin-bottom:32px;border-radius:6px;background:#000;">
+            <source src="<?= h(siteAssetUrl($actu['video'])) ?>" type="<?= h($typesVideo[$extensionVideo]) ?>">
+            Votre navigateur ne prend pas en charge la lecture de cette vidéo.
+        </video>
         <?php endif; ?>
         <div style="font-size:1.05rem;"><?= nl2br(h($actu['contenu'])) ?></div>
         <p style="margin-top:40px;"><a href="<?= BASE_URL ?>/actualites.php" class="carte-lien">← Retour aux actualités</a></p>

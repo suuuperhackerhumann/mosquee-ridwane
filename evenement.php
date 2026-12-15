@@ -15,6 +15,12 @@ $page_description = extraitTexte($ev['description'] ?: $ev['titre'], 160);
 $page_og_image = $ev['image'] ?: '/assets/img/social-share.png';
 $page_og_image_alt = $ev['titre'];
 $evenementImageUrl = rtrim(SITE_URL, '/') . '/' . ltrim($page_og_image, '/');
+$typesVideo = ['mp4' => 'video/mp4', 'webm' => 'video/webm', 'ogv' => 'video/ogg', 'ogg' => 'video/ogg'];
+$extensionVideo = strtolower(pathinfo($ev['video'] ?? '', PATHINFO_EXTENSION));
+$videoLocale = !empty($ev['video'])
+    && strpos($ev['video'], '/assets/uploads/') === 0
+    && isset($typesVideo[$extensionVideo])
+    && is_file(__DIR__ . '/assets/uploads/' . basename($ev['video']));
 $dateDebutEvenement = $ev['date_evenement'] . ' ' . ($ev['heure_evenement'] ?: '00:00:00');
 $page_structured_data = [[
     '@type' => 'Event',
@@ -51,6 +57,12 @@ require_once __DIR__ . '/includes/header.php';
     <div class="conteneur" style="max-width:780px;">
         <?php if ($ev['image']): ?>
         <img src="<?= h(siteAssetUrl($ev['image'])) ?>" alt="<?= h($ev['titre']) ?>" style="border-radius:6px; margin-bottom:32px;">
+        <?php endif; ?>
+        <?php if ($videoLocale): ?>
+        <video controls preload="metadata" playsinline aria-label="Vidéo : <?= h($ev['titre']) ?>" style="display:block;width:100%;margin-bottom:32px;border-radius:6px;background:#000;">
+            <source src="<?= h(siteAssetUrl($ev['video'])) ?>" type="<?= h($typesVideo[$extensionVideo]) ?>">
+            Votre navigateur ne prend pas en charge la lecture de cette vidéo.
+        </video>
         <?php endif; ?>
         <div style="font-size:1.05rem;"><?= nl2br(h($ev['description'])) ?></div>
         <p style="margin-top:40px;"><a href="<?= BASE_URL ?>/evenements.php" class="carte-lien">← Retour aux événements</a></p>
