@@ -24,6 +24,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $ev['heure_evenement'] = ($_POST['heure_evenement'] ?? '') ?: null;
     $ev['lieu'] = trim($_POST['lieu'] ?? '');
     $ev['statut'] = in_array($_POST['statut'] ?? '', ['publie', 'brouillon'], true) ? $_POST['statut'] : 'publie';
+    $supprimerVideo = ($_POST['supprimer_video'] ?? '') === '1';
 
     if ($ev['titre'] === '' || $ev['date_evenement'] === '') {
         $erreur = "Le titre et la date sont obligatoires.";
@@ -103,6 +104,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     } else {
                         $ev['video'] = '/assets/uploads/' . $nomVideoTeleversee;
                     }
+                } elseif (!$erreur && $supprimerVideo) {
+                    $ev['video'] = null;
                 }
 
                 if ($erreur) {
@@ -132,7 +135,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                     foreach ([
                         $nomImageTeleverse ? ($trouve['image'] ?? null) : null,
-                        $nomVideoTeleversee ? ($trouve['video'] ?? null) : null,
+                        ($nomVideoTeleversee || $supprimerVideo) ? ($trouve['video'] ?? null) : null,
                     ] as $ancienFichier) {
                         if (is_string($ancienFichier) && strpos($ancienFichier, '/assets/uploads/') === 0) {
                             $ancienChemin = $dossierUploads . '/' . basename($ancienFichier);
@@ -209,7 +212,10 @@ require_once __DIR__ . '/includes/admin-header.php';
         </div>
         <div class="champ">
             <label for="video">Vidéo (MP4, WebM ou OGG)</label>
-            <?php if (!empty($ev['video'])): ?><video controls preload="metadata" style="display:block;max-width:320px;margin-bottom:10px;"><source src="<?= h(siteAssetUrl($ev['video'])) ?>">Votre navigateur ne prend pas en charge la lecture de cette vidéo.</video><?php endif; ?>
+            <?php if (!empty($ev['video'])): ?>
+                <video controls preload="metadata" style="display:block;max-width:320px;margin-bottom:10px;"><source src="<?= h(siteAssetUrl($ev['video'])) ?>">Votre navigateur ne prend pas en charge la lecture de cette vidéo.</video>
+                <label><input type="checkbox" name="supprimer_video" value="1" <?= !empty($_POST['supprimer_video']) ? 'checked' : '' ?>> Supprimer la vidéo actuelle</label>
+            <?php endif; ?>
             <input type="file" id="video" name="video" accept=".mp4,.webm,.ogv,.ogg,video/mp4,video/webm,video/ogg">
             <small>100 Mo maximum. Choisir une nouvelle vidéo remplacera la vidéo actuelle.</small>
         </div>
